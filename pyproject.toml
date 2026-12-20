@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tls-analyzer"
+version = "2.0.0"
+description = "TLS Analyzer — Hybrid Post-Quantum TLS Security & Negotiation Analysis Framework"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Prachi Shankar Inamdar", email = "prachiinamdarwork11@gmail.com" }
+]
+keywords = ["tls", "post-quantum", "pqc", "ml-kem", "kyber", "security", "cryptography", "downgrade-attack"]
+dependencies = [
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "scipy>=1.14.0",
+]
+
+[project.scripts]
+tlsanalyzer = "analyzer.cli.main:main"

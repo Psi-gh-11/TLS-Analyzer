@@ -1,0 +1,19 @@
+# Security Policy Configuration for TLS Analyzer
+policies:
+  classical_allowed:
+    name: CLASSICAL_ALLOWED
+    required_group: null
+    allow_classical: true
+    description: "Classical key exchange is permitted without policy warning."
+
+  hybrid_preferred:
+    name: HYBRID_PREFERRED
+    preferred_group: X25519MLKEM768
+    allow_classical_fallback: true
+    description: "Hybrid negotiation is preferred. Classical fallback is permitted for compatibility but flagged as a warning."
+
+  hybrid_required:
+    name: HYBRID_REQUIRED
+    required_group: X25519MLKEM768
+    allow_classical_fallback: false
+    description: "Hybrid post-quantum key exchange is strictly required. Any classical negotiation is a policy violation."

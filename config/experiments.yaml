@@ -1,0 +1,144 @@
+# Experimental Scenarios Definition
+scenarios:
+  # Baseline Scenarios
+  B1:
+    id: "B1"
+    suite: "baseline"
+    name: "Classical X25519 Baseline"
+    objective: "Establish baseline handshake latency, packet size, and connection reliability for classical X25519."
+    server_profile: "classical"
+    client_groups: "X25519"
+    policy: "CLASSICAL_ALLOWED"
+    required_group: null
+    expected_result: "Successful handshake negotiating X25519."
+    expected_group: "X25519"
+
+  B2:
+    id: "B2"
+    suite: "baseline"
+    name: "Hybrid X25519MLKEM768 Baseline"
+    objective: "Quantify handshake latency, ClientHello overhead, and negotiation behavior for hybrid X25519MLKEM768."
+    server_profile: "hybrid"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_REQUIRED"
+    required_group: "X25519MLKEM768"
+    expected_result: "Successful handshake negotiating X25519MLKEM768."
+    expected_group: "X25519MLKEM768"
+
+  B3:
+    id: "B3"
+    suite: "fallback"
+    name: "Controlled Negotiation Failure & Fallback"
+    objective: "Observe client and server behavior when preferred hybrid negotiation fails on a dual-support client."
+    server_profile: "classical"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_PREFERRED"
+    required_group: "X25519MLKEM768"
+    expected_result: "Handshake falls back to X25519; policy engine records permitted fallback warning."
+    expected_group: "X25519"
+
+  B4:
+    id: "B4"
+    suite: "fallback"
+    name: "Controlled Fallback & Retry Behavior"
+    objective: "Examine whether connection negotiation succeeds via HelloRetryRequest or multiple attempts."
+    server_profile: "classical"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_PREFERRED"
+    required_group: "X25519MLKEM768"
+    expected_result: "Fallback observed with retry verification."
+    expected_group: "X25519"
+
+  B5:
+    id: "B5"
+    suite: "fallback"
+    name: "Hybrid-Required Fail-Closed Configuration"
+    objective: "Verify that strict hybrid policy fails closed when the server cannot negotiate hybrid key exchange."
+    server_profile: "classical"
+    client_groups: "X25519MLKEM768"
+    policy: "HYBRID_REQUIRED"
+    required_group: "X25519MLKEM768"
+    expected_result: "Handshake fails closed with no shared group alert."
+    expected_group: null
+
+  # Comparative & Advanced Scenarios
+  C1:
+    id: "C1"
+    suite: "advanced"
+    name: "Hybrid Supported on Both Endpoints"
+    objective: "Verify negotiation when both peers support and prioritize X25519MLKEM768."
+    server_profile: "hybrid"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_REQUIRED"
+    expected_group: "X25519MLKEM768"
+
+  C2:
+    id: "C2"
+    suite: "advanced"
+    name: "Hybrid Unavailable on Server"
+    objective: "Assess behavior when server lacks PQC support."
+    server_profile: "classical"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_REQUIRED"
+    expected_group: "X25519"
+
+  C3:
+    id: "C3"
+    suite: "advanced"
+    name: "Hybrid Unavailable on Client"
+    objective: "Assess server behavior when client only supports classical groups."
+    server_profile: "hybrid"
+    client_groups: "X25519"
+    policy: "CLASSICAL_ALLOWED"
+    expected_group: "X25519"
+
+  C4:
+    id: "C4"
+    suite: "downgrade"
+    name: "Controlled Negotiation Interruption (Strip Demo)"
+    objective: "Evaluate transcript integrity and authentication when hybrid group is stripped in transit."
+    server_profile: "hybrid"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_REQUIRED"
+    expected_result: "TLS 1.3 Finished verification rejects manipulated handshake transcript."
+    expected_group: null
+
+  C5:
+    id: "C5"
+    suite: "advanced"
+    name: "Classical Fallback Permitted"
+    objective: "Permissive policy compatibility check."
+    server_profile: "classical"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_PREFERRED"
+    expected_group: "X25519"
+
+  C6:
+    id: "C6"
+    suite: "advanced"
+    name: "Classical Fallback Prohibited"
+    objective: "Strict hybrid policy enforcement."
+    server_profile: "classical"
+    client_groups: "X25519MLKEM768"
+    policy: "HYBRID_REQUIRED"
+    expected_group: null
+
+  C7:
+    id: "C7"
+    suite: "advanced"
+    name: "Modified Negotiation Parameters"
+    objective: "Probe server response to diverse curve orders and key share offers."
+    server_profile: "hybrid"
+    client_groups: "SecP256r1MLKEM768:X25519MLKEM768:P-256:X25519"
+    policy: "HYBRID_PREFERRED"
+    expected_group: "SecP256r1MLKEM768"
+
+  C8:
+    id: "C8"
+    suite: "advanced"
+    name: "Repeated Connection Stability"
+    objective: "Verify stability across multiple connection iterations."
+    server_profile: "hybrid"
+    client_groups: "X25519MLKEM768:X25519"
+    policy: "HYBRID_REQUIRED"
+    expected_group: "X25519MLKEM768"

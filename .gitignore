@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.pem
+temp_certs/
+results/
+evidence/
+kali-downloads/
+node_modules/

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-reduced-motion="false">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TLS Analyzer — Hybrid Post-Quantum TLS Research Dashboard</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <aside class="sidebar" aria-label="Primary Navigation">
+        <div class="brand-header">
+            <div class="brand-logo" aria-hidden="true">Q</div>
+            <div>
+                <div class="brand-title">TLS ANALYZER</div>
+                <div class="brand-subtitle">Hybrid PQC Research Platform</div>
+            </div>
+        </div>
+        <ul class="nav-menu" id="nav-menu">
+            <li class="nav-item"><button class="nav-link active" data-tab="overview">Overview</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="scanner">TLS Scanner</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="handshake">Handshake Analysis</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="pqc">PQC Analysis</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="downgrade">Downgrade &amp; Fallback</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="performance">Performance &amp; Latency</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="implementations">Implementations</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="experiments">Experiment Scenarios</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="evidence">Evidence &amp; Integrity</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="reports">Reports Generator</button></li>
+            <li class="nav-item"><button class="nav-link" data-tab="settings">Settings</button></li>
+        </ul>
+        <div class="researcher-badge">
+            <div class="researcher-name" id="sidebar-researcher">Prachi Shankar Inamdar</div>
+            <div id="sidebar-institution">Presidency University, Bangalore</div>
+            <div style="margin-top:4px; color:var(--accent-cyan);">Loopback Local Research Mode</div>
+        </div>
+    </aside>
+
+    <main class="workspace">
+        <header class="topbar">
+            <div class="page-title" id="page-title">Overview</div>
+            <div class="top-actions">
+                <button class="btn" id="btn-toggle-theme" type="button">Use Light Theme</button>
+                <button class="btn" id="btn-run-doctor">Run Doctor</button>
+                <button class="btn" id="btn-download-filtered-json">Download Filtered JSON</button>
+                <button class="btn btn-primary" id="btn-go-reports">Export Report</button>
+            </div>
+        </header>
+
+        <section class="content-area">
+            <div id="doctor-banner" style="display:none;" class="panel"></div>
+
+            <!-- 1. OVERVIEW TAB -->
+            <div id="tab-overview" class="tab-pane">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Filters</div>
+                            <div class="muted-note">Filter stored runs by date, scenario, negotiated group, outcome, or policy.</div>
+                        </div>
+                        <button class="btn btn-sm" id="btn-reset-filters">Reset Filters</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filter-date">Date (UTC)</label>
+                            <select class="form-control" id="filter-date"><option value="">All dates</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-scenario">Scenario</label>
+                            <select class="form-control" id="filter-scenario"><option value="">All scenarios</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-group">Negotiated Group</label>
+                            <select class="form-control" id="filter-group"><option value="">All groups</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-outcome">Outcome</label>
+                            <select class="form-control" id="filter-outcome"><option value="">All outcomes</option></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="filter-policy">Policy</label>
+                            <select class="form-control" id="filter-policy"><option value="">All policies</option></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metrics-grid" id="overview-counters">
+                    <button class="metric-card" data-outcome-filter="">
+                        <div class="metric-label">Total Experiments</div>
+                        <div class="metric-val" id="metric-total">0</div>
+                        <div class="metric-sub">Matching current filters</div>
+                    </button>
+                    <button class="metric-card" data-outcome-filter="HYBRID_SUCCESS">
+                        <div class="metric-label">Hybrid Success</div>
+                        <div class="metric-val" style="color:var(--accent-cyan);" id="metric-hybrid">0</div>
+                        <div class="metric-sub">Completed hybrid handshakes</div>
+                    </button>
+                    <button class="metric-card" data-outcome-filter="CLASSICAL_SUCCESS">
+                        <div class="metric-label">Classical Success</div>
+                        <div class="metric-val" style="color:var(--accent-green);" id="metric-classical">0</div>
+                        <div class="metric-sub">Completed classical handshakes</div>
+                    </button>
+                    <button class="metric-card" data-outcome-filter="POLICY_VIOLATION">
+                        <div class="metric-label">Policy Violations</div>
+                        <div class="metric-val" style="color:var(--accent-red);" id="metric-violations">0</div>
+                        <div class="metric-sub">Accepted despite policy breach</div>
+                    </button>
+                    <button class="metric-card" data-outcome-filter="FAIL_CLOSED">
+                        <div class="metric-label">Strict Rejections</div>
+                        <div class="metric-val" style="color:var(--accent-amber);" id="metric-failclosed">0</div>
+                        <div class="metric-sub">Fail-closed / no shared group</div>
+                    </button>
+                    <button class="metric-card" data-outcome-filter="DOWNGRADE_REJECTED">
+                        <div class="metric-label">Alteration Rejected</div>
+                        <div class="metric-val" style="color:var(--accent-blue);" id="metric-downgrade">0</div>
+                        <div class="metric-sub">Transcript tampering aborted</div>
+                    </button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Outcome Distribution</div>
+                        <div class="muted-note">Click any bar or counter card above to filter the table below.</div>
+                    </div>
+                    <div id="overview-chart"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Recorded Runs</div>
+                        <button class="btn btn-sm" id="btn-refresh-overview">Refresh</button>
+                    </div>
+                    <div id="overview-table-container"></div>
+                </div>
+            </div>
+
+            <!-- 2. TLS SCANNER TAB -->
+            <div id="tab-scanner" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Controlled Multi-Probe TLS Scanner</div>
+                            <div class="muted-note">Separates connection establishment, negotiated group, and policy evaluation. Dashboard probes are restricted to loopback targets.</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scan-target">Loopback Hostname or IP</label>
+                            <input type="text" class="form-control" id="scan-target" value="127.0.0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="scan-port">Port</label>
+                            <input type="number" class="form-control" id="scan-port" value="443" min="1" max="65535">
+                        </div>
+                        <div class="form-group">
+                            <label for="scan-policy">Policy to Evaluate</label>
+                            <select class="form-control" id="scan-policy">
+                                <option value="HYBRID_REQUIRED">HYBRID_REQUIRED (Strict PQC)</option>
+                                <option value="HYBRID_PREFERRED">HYBRID_PREFERRED (Permit Fallback)</option>
+                                <option value="CLASSICAL_ALLOWED">CLASSICAL_ALLOWED (Legacy)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-run-scan">Run Controlled Probes</button>
+                    <div id="scan-output" style="margin-top:16px;"></div>
+                </div>
+            </div>
+
+            <!-- 3. HANDSHAKE ANALYSIS TAB -->
+            <div id="tab-handshake" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Handshake Analysis &amp; Client → Server Sequence</div>
+                            <div class="muted-note">Select a stored run to inspect recorded TLS fields and step-by-step protocol exchange.</div>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <select class="form-control" id="handshake-run-select" style="min-width:260px;"></select>
+                            <button class="btn btn-sm" id="btn-handshake-evidence">Evidence</button>
+                        </div>
+                    </div>
+                    <div id="handshake-story"></div>
+                </div>
+            </div>
+
+            <!-- 4. PQC ANALYSIS TAB -->
+            <div id="tab-pqc" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Interactive Classical vs. Hybrid Key Exchange</div>
+                            <div class="muted-note">Compare X25519 (0x001D) with hybrid X25519MLKEM768 (0x11EC, RFC 10024 Section 7.1).</div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button class="btn btn-sm btn-primary" id="pqc-mode-classical">Classical Mode</button>
+                            <button class="btn btn-sm" id="pqc-mode-hybrid">Hybrid Mode</button>
+                            <button class="btn btn-sm" id="pqc-step-prev">Prev Step</button>
+                            <button class="btn btn-sm" id="pqc-step-next">Next Step</button>
+                            <button class="btn btn-sm" id="pqc-play-pause">Pause</button>
+                            <button class="btn btn-sm" id="pqc-replay">Replay</button>
+                        </div>
+                    </div>
+                    <div id="pqc-interactive-stage"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">What Changed &amp; Why It Matters</div>
+                    </div>
+                    <div id="pqc-comparison-diagram"></div>
+                </div>
+            </div>
+
+            <!-- 5. DOWNGRADE & FALLBACK TAB -->
+            <div id="tab-downgrade" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Decision Map: Fallback vs. Policy Breach vs. Alteration</div>
+                            <div class="muted-note">Select an outcome to trace Offered → Selected → Policy → Outcome and inspect linked evidence.</div>
+                        </div>
+                    </div>
+                    <div id="downgrade-decision-map"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Recorded Fallback &amp; Security Findings</div>
+                    </div>
+                    <div id="fallback-events-container"></div>
+                </div>
+            </div>
+
+            <!-- 6. PERFORMANCE TAB -->
+            <div id="tab-performance" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Measured Performance &amp; Byte Overhead</div>
+                            <div class="muted-note">Strictly measured values with sample counts. No preset values.</div>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <select class="form-control" id="perf-source-filter" style="width:auto;">
+                                <option value="">All sources</option>
+                                <option value="workspace">Workspace (Local OpenSSL)</option>
+                                <option value="historical_testbed">Historical Testbed</option>
+                            </select>
+                            <select class="form-control" id="perf-run-filter" style="width:auto;">
+                                <option value="">All runs</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="performance-content"></div>
+                </div>
+            </div>
+
+            <!-- 7. IMPLEMENTATIONS TAB -->
+            <div id="tab-implementations" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">TLS Implementation Matrix</div>
+                            <div class="muted-note">Separates binary/toolchain detection, capability reporting, and recorded experimental evidence.</div>
+                        </div>
+                        <button class="btn btn-sm" id="btn-refresh-impls">Re-probe</button>
+                    </div>
+                    <div id="implementations-container"></div>
+                </div>
+            </div>
+
+            <!-- 8. EXPERIMENT SCENARIOS TAB -->
+            <div id="tab-experiments" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Controlled Research Scenarios (B1–B5, C1–C8)</div>
+                            <div class="muted-note">Select a scenario to review expected behavior and evidence criteria, run it locally, and replay the outcome.</div>
+                        </div>
+                    </div>
+                    <div id="scenarios-container"></div>
+                </div>
+            </div>
+
+            <!-- 9. EVIDENCE TAB -->
+            <div id="tab-evidence" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Evidence &amp; SHA-256 Integrity Verification</div>
+                            <div class="muted-note">Manifests show Not checked until verified in this session. Verification never modifies original files.</div>
+                        </div>
+                        <button class="btn btn-primary" id="btn-verify-all-evidence">Verify All Manifests</button>
+                    </div>
+                    <div id="evidence-summary-cards"></div>
+                    <div id="evidence-verification-output"></div>
+                </div>
+            </div>
+
+            <!-- 10. REPORTS TAB -->
+            <div id="tab-reports" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Research Report Generator</div>
+                            <div class="muted-note">Select runs, preview redaction/exposure details, and download directly via your browser without writing to results/.</div>
+                        </div>
+                    </div>
+                    <div id="reports-container"></div>
+                </div>
+            </div>
+
+            <!-- 11. SETTINGS TAB -->
+            <div id="tab-settings" class="tab-pane" style="display:none;">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Appearance &amp; Researcher Preferences</div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="setting-theme">Theme</label>
+                            <select class="form-control" id="setting-theme">
+                                <option value="dark">Dark</option>
+                                <option value="light">Light</option>
+                                <option value="system">Follow system</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-timestamp">Timestamp Display</label>
+                            <select class="form-control" id="setting-timestamp">
+                                <option value="utc">UTC ISO-8601</option>
+                                <option value="local">Local browser time</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-reduced-motion">Animations / Motion</label>
+                            <select class="form-control" id="setting-reduced-motion">
+                                <option value="false">Standard (with Pause/Play)</option>
+                                <option value="true">Reduced motion (static)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="setting-researcher">Lead Researcher</label>
+                            <input type="text" class="form-control" id="setting-researcher" value="Prachi Shankar Inamdar" maxlength="200">
+                        </div>
+                        <div class="form-group">
+                            <label for="setting-institution">Institution</label>
+                            <input type="text" class="form-control" id="setting-institution" value="Presidency University, Bangalore" maxlength="200">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="btn-save-settings">Save Preferences</button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Report Download History</div>
+                            <div class="muted-note">Tracks exports initiated from this dashboard. Clearing history does not delete files in your Downloads folder.</div>
+                        </div>
+                        <button class="btn btn-sm" id="btn-clear-history">Clear History</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="history-search">Search History</label>
+                            <input type="text" class="form-control" id="history-search" placeholder="Filter by filename, format, or run ID...">
+                        </div>
+                    </div>
+                    <div id="report-history-container"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="preview-dialog" aria-labelledby="preview-dialog-title">
+        <div class="panel-header">
+            <div class="panel-title" id="preview-dialog-title">Preview</div>
+            <button class="btn btn-sm" id="btn-close-dialog">Close</button>
+        </div>
+        <div id="preview-dialog-body"></div>
+    </dialog>
+
+    <script src="/app.js"></script>
+</body>
+</html>
