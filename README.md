@@ -332,7 +332,7 @@ Provides environment information, light and dark themes, timestamp preferences, 
 
 ---
 
-### License and Research Usage
+## License and Research Usage
 
 This project was developed by **Prachi Shankar Inamdar** as part of an individual University Research Experience (URE) at Presidency University, Bengaluru.
 
